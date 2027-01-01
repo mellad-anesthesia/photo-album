@@ -935,7 +935,7 @@ function drawOverlay(q, color){
 }
 
 /* ============ detection loop ============ */
-var lastDetect = 0, stableCount = 0, lastQuad = null, cooldownUntil = 0, lastThumbGray = null, hintShown = false;
+var lastDetect = 0, stableCount = 0, lastQuad = null, cooldownUntil = 0, lastThumbGray = null, hintShown = false, lastShotQuad = null;
 var busy = false;
 
 function startLoop(){
@@ -975,6 +975,12 @@ function tick(){
 
   var q = found.quad;
   drawOverlay(q);
+  if (Date.now() < cooldownUntil) {
+    stableCount = 0;
+    lastQuad = q;
+    setStatus('جاهزة… حرّك على الصورة اللي بعدها');
+    return;
+  }
   var diff = Scanner.quadDiff(q, lastQuad, d.w, d.h);
   lastQuad = q;
 
@@ -983,6 +989,11 @@ function tick(){
   var moving = (now < cooldownUntil) || (diff > 0.05);
   if (moving) { setStatus(now < cooldownUntil ? 'جاهزة… حرّك على الصورة اللي بعدها' : 'ثبّت شوي…'); return; }
 
+  if (lastShotQuad && Scanner.quadDiff(q, lastShotQuad, d.w, d.h) < 0.05) {
+    stableCount = 0;
+    setStatus('نفس المكان — حرّك على الصورة اللي بعدها');
+    return;
+  }
   var ready = stableCount >= 6;
   if (!ready) { setStatus('ثبّت شوي…'); return; }
 
@@ -1050,7 +1061,8 @@ function capture(q, detW, detH){
     setStatus('صوّرت ' + name + ' — تنزل بمجلد التنزيلات');
     if (!hintShown) { hintShown = true; toast('إذا ما لقيتهن بالتنزيلات، افتح الألبوم ونزّلهن كملف ZIP', 4200); }
     stableCount = 0;
-    cooldownUntil = Date.now() + 1500;
+    lastShotQuad = q;
+    cooldownUntil = Date.now() + 2200;
     setTimeout(function(){ busy = false; }, 250);
   }, 'image/jpeg', 0.92);
 }
