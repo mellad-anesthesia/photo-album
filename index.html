@@ -986,7 +986,8 @@ function tick(){
   }
 
   var q = found.quad;
-  drawOverlay(q);
+  var vw = video.videoWidth || 1, vh = video.videoHeight || 1;
+  drawOverlay(q.map(function(p){ return [ p[0] * vw / d.w, p[1] * vh / d.h ]; }));
   if (Date.now() < cooldownUntil) {
     stableCount = 0;
     lastQuad = q;
