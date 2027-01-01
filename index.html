@@ -918,7 +918,20 @@ function quadToOverlay(q){
   });
 }
 
+function syncOverlaySize(){
+  var r = video.getBoundingClientRect();
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var w = Math.max(1, Math.round(r.width * dpr)), hh = Math.max(1, Math.round(r.height * dpr));
+  if (overlay.width !== w || overlay.height !== hh) {
+    overlay.width = w;
+    overlay.height = hh;
+    overlay.style.width = r.width + 'px';
+    overlay.style.height = r.height + 'px';
+  }
+}
+
 function drawOverlay(q, color){
+  syncOverlaySize();
   octx.clearRect(0, 0, overlay.width, overlay.height);
   if (!q) return;
   var p = quadToOverlay(q);
