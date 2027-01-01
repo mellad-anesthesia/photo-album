@@ -910,12 +910,11 @@ window.addEventListener('orientationchange', function(){ setTimeout(resizeOverla
 /* map a quad in video pixel space to overlay css pixel space */
 function quadToOverlay(q){
   var vw = video.videoWidth || 1, vh = video.videoHeight || 1;
-  var r = video.getBoundingClientRect();
-  var scale = Math.min(r.width / vw, r.height / vh);
-  var offX = (r.width - vw * scale) / 2, offY = (r.height - vh * scale) / 2;
-  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var W = overlay.width || 1, H = overlay.height || 1;
+  var scale = Math.min(W / vw, H / vh);
+  var offX = (W - vw * scale) / 2, offY = (H - vh * scale) / 2;
   return q.map(function(p){
-    return [ (offX + p[0] * scale) * dpr, (offY + p[1] * scale) * dpr ];
+    return [ offX + p[0] * scale, offY + p[1] * scale ];
   });
 }
 
@@ -927,7 +926,7 @@ function drawOverlay(q, color){
   octx.moveTo(p[0][0], p[0][1]);
   for (var i = 1; i < 4; i++) octx.lineTo(p[i][0], p[i][1]);
   octx.closePath();
-  octx.lineWidth = 4 * Math.min(2, window.devicePixelRatio || 1);
+  octx.lineWidth = Math.max(3, overlay.width / 260);
   octx.strokeStyle = color || 'rgba(120,220,140,.95)';
   octx.stroke();
   octx.fillStyle = 'rgba(120,220,140,.10)';
