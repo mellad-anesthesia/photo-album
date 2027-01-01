@@ -493,11 +493,11 @@
       if (minAngle(q) < 55) continue;
       var wTop = dist(q[0], q[1]), wBot = dist(q[3], q[2]);
       var hLeft = dist(q[0], q[3]), hRight = dist(q[1], q[2]);
-      if (Math.min(wTop, wBot) < w * 0.12 || Math.min(hLeft, hRight) < h * 0.12) continue;
+      if (Math.min(wTop, wBot) < w * 0.20 || Math.min(hLeft, hRight) < h * 0.20) continue;
       var aspect = ((wTop + wBot) / 2) / Math.max(1, (hLeft + hRight) / 2);
       if (aspect < 0.45 || aspect > 2.3) continue;
       var sup = edgeSupport(q, closed, w, h, 2);
-      if (sup.mean < 0.6) continue;
+      if (sup.mean < 0.72) continue;
       var score = ratio * (0.55 * sup.mean + 0.45 * sup.min);
       if (!best || score > best.score) {
         best = { quad: q, score: score, areaRatio: ratio, support: sup.mean, minSide: sup.min };
@@ -511,7 +511,7 @@
    */
   function detectQuad(data, w, h, opts) {
     opts = opts || {};
-    var minAreaRatio = opts.minAreaRatio || 0.10;
+    var minAreaRatio = opts.minAreaRatio || 0.16;
     var maxAreaRatio = opts.maxAreaRatio || 0.97;
     var gray = boxBlur(toGray(data, w, h), w, h, 1);
     var mag = sobel(gray, w, h);
@@ -935,7 +935,7 @@ function drawOverlay(q, color){
 }
 
 /* ============ detection loop ============ */
-var lastDetect = 0, stableCount = 0, lastQuad = null, cooldownUntil = 0, lastThumbGray = null, hintShown = false, lastShotQuad = null;
+var lastDetect = 0, stableCount = 0, lastQuad = null, cooldownUntil = 0, lastThumbGray = null, hintShown = false, lastShotQuad = null, lastShotAt = 0;
 var busy = false;
 
 function startLoop(){
@@ -997,6 +997,7 @@ function tick(){
   var ready = stableCount >= 6;
   if (!ready) { setStatus('ثبّت شوي…'); return; }
 
+  if (Date.now() - lastShotAt < 3000) { stableCount = 0; return; }
   setStatus('جاري الحفظ…');
   capture(q, d.w, d.h);
 }
@@ -1062,6 +1063,7 @@ function capture(q, detW, detH){
     if (!hintShown) { hintShown = true; toast('إذا ما لقيتهن بالتنزيلات، افتح الألبوم ونزّلهن كملف ZIP', 4200); }
     stableCount = 0;
     lastShotQuad = q;
+    lastShotAt = Date.now();
     cooldownUntil = Date.now() + 2200;
     setTimeout(function(){ busy = false; }, 250);
   }, 'image/jpeg', 0.92);
@@ -1303,10 +1305,10 @@ function startDemo(){
   var ctx = c.getContext('2d');
   var t0 = performance.now();
   var shots = [
-    { x: 210, y: 120, w: 330, h: 410, ang: 0.06 },
-    { x: 300, y: 160, w: 300, h: 340, ang: -0.05 },
-    { x: 250, y: 130, w: 360, h: 300, ang: 0.02 },
-    { x: 280, y: 150, w: 320, h: 400, ang: -0.03 }
+    { x: 190, y: 60, w: 480, h: 600, ang: 0.05 },
+    { x: 250, y: 110, w: 460, h: 520, ang: -0.04 },
+    { x: 220, y: 90, w: 520, h: 430, ang: 0.02 },
+    { x: 240, y: 70, w: 470, h: 580, ang: -0.02 }
   ];
   function paint(){
     var t = (performance.now() - t0) / 1000;
